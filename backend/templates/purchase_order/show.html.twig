@@ -28,15 +28,19 @@
         <li>Order Supplier Email : {{ purchaseOrder.supplier.emailAddress }}</li>
     </ul>
     <form style="display: inline" method="post" action="{{ path('app_purchase_order_status', {orderNumber: purchaseOrder.orderNumber, status: 'approved'}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('change-order-status') }}">
         <button type="submit">Approve</button>
     </form>
     <form style="display: inline" method="post" action="{{ path('app_purchase_order_status', {orderNumber: purchaseOrder.orderNumber, status: 'shipped'}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('change-order-status') }}">
         <button type="submit">Ship</button>
     </form>
     <form style="display: inline" method="post" action="{{ path('app_purchase_order_status', {orderNumber: purchaseOrder.orderNumber, status: 'cancelled'}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('change-order-status') }}">
         <button type="submit">Cancel</button>
     </form>
     <form style="display: inline" method="post" action="{{ path('app_purchase_order_invoice', {orderNumber: purchaseOrder.orderNumber }) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('create-invoice') }}">
         <button type="submit">Create Invoice</button>
     </form>
     <table style="width: 100%; border: 1px solid #ccc" >

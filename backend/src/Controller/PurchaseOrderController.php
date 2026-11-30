@@ -8,7 +8,9 @@ use App\Service\InvoiceCreator;
 use App\Service\PurchaseOrderCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -62,7 +64,12 @@ final class PurchaseOrderController extends AbstractController
         PurchaseOrderRepository $purchaseOrderRepository,
         PurchaseOrderStatus $status,
         EntityManagerInterface $entityManager,
+        Request $request,
     ): Response {
+        $token = $request->getPayload()->getString('_token');
+        if(!$this->isCsrfTokenValid('change-order-status', $token)) {
+            throw new AccessDeniedHttpException('CSRF token invalid');
+        }
         $purchaseOrder = $purchaseOrderRepository->findOneByOrderNumber($orderNumber);
         if ($purchaseOrder === null) {
             throw $this->createNotFoundException('Purchase order not found');
@@ -89,8 +96,12 @@ final class PurchaseOrderController extends AbstractController
     public function createInvoice(
         string $orderNumber,
         InvoiceCreator $invoiceCreator,
-        PurchaseOrderRepository $purchaseOrderRepository): Response
+        PurchaseOrderRepository $purchaseOrderRepository, Request $request): Response
     {
+        $token = $request->getPayload()->getString('_token');
+        if(!$this->isCsrfTokenValid('create-invoice', $token)) {
+            throw new AccessDeniedHttpException('CSRF token invalid');
+        }
         $purchaseOrder = $purchaseOrderRepository->findOneByOrderNumber($orderNumber);
         if ($purchaseOrder === null) {
             throw $this->createNotFoundException('Purchase order not found');
