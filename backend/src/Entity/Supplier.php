@@ -4,8 +4,11 @@ namespace App\Entity;
 
 use App\Repository\SupplierRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SupplierRepository::class)]
+#[UniqueEntity(fields: ['supplierNumber'], message: 'This supplier already exists.')]
 class Supplier
 {
     #[ORM\Id]
@@ -14,18 +17,29 @@ class Supplier
     private ?int $id = null;
 
     #[ORM\Column(length: 20, unique: true)]
+    #[Assert\NotBlank(message: 'Supplier number is required and cannot be blank')]
+    #[Assert\Length(max: 20)]
+    #[Assert\Regex(pattern: '/^S-\d{3,}$/', message: 'Supplier number must look like S-101.')]
     private ?string $supplierNumber = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Supplier name is required and cannot be blank')]
+    #[Assert\Length(max: 255)]
     private ?string $supplierName = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Email is required and cannot be blank')]
+    #[Assert\Length(max: 255)]
+    #[Assert\Email(message: 'Email is not a valid email address')]
     private ?string $emailAddress = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Address is required and cannot be blank')]
+    #[Assert\Length(max: 255)]
     private ?string $address = null;
 
     #[ORM\Column(length: 30, nullable: true)]
+    #[Assert\Length(max: 30)]
     private ?string $phoneNumber = null;
 
     public function getId(): ?int
