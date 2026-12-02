@@ -12,6 +12,17 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class SupplierApiController extends AbstractController
 {
+    /**
+     * Creates a new supplier from a JSON body (used by other systems, e.g. an import tool).
+     *
+     * Missing fields become empty string, so the validator can report them
+     * instead of the setters failing with a TypeError.
+     * All rules live on the Supplier entity as #[Assert] attributes and
+     * #[UniqueEntity]; this action only runs them and formats the result.
+     *
+     * Returns 422 with {"errors": {field: [messages]}} if any rule fails,
+     * otherwise 201 with the saved supplier's fields.
+     */
     #[Route('/api/suppliers', name: 'app_api_suppliers', methods: ['POST'])]
     public function createSupplier(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
     {

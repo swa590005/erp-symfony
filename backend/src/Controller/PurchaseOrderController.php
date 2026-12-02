@@ -52,10 +52,13 @@ final class PurchaseOrderController extends AbstractController
     /**
      * Handles the "Approve", "ship", "cancel" button on the purchase order page.
      *
-     * Changes the order status.
+     * Checks the CSRF token first, so forged requests from other websites are
+     * rejected before the order is even loaded.
+     * then changes the order status.
      * PurchaseOrder::setStatus() checks whether the transition is allowed.
      * Shows a success or error flash message and redirects back to the order page.
      *
+     * @throws AccessDeniedHttpException if the CSRF token is invalid
      * @throws NotFoundHttpException if no purchase order has this order number
      */
     #[Route('/purchase-order/{orderNumber}/status/{status}', name: 'app_purchase_order_status', methods: ['POST'])]
@@ -87,9 +90,12 @@ final class PurchaseOrderController extends AbstractController
     /**
      * Handles the "Create Invoice" button on the purchase order page.
      *
+     * Checks the CSRF token first. It has its own id ('create-invoice'), so a
+     * token from the status buttons cannot be used to create an invoice.
      * Delegates the work to InvoiceCreator. Shows a success or error flash
      * message and redirects back to the order page.
      *
+     * @throws AccessDeniedHttpException if the CSRF token is invalid
      * @throws NotFoundHttpException if no purchase order has this order number
      */
     #[Route('/purchase-order/{orderNumber}/invoice', name: 'app_purchase_order_invoice', methods: ['POST'])]
