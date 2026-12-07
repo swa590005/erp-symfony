@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+namespace App\Tests\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+class PurchaseOrderControllerTest extends WebTestCase
+{
+    public function testApproveOrder(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/purchase-order/show/PO-101');
+
+        $form = $crawler->selectButton('Approve')->form();
+        $client->submit($form);
+
+        self::assertResponseRedirects('/purchase-order/show/PO-101');
+        $client->followRedirect();
+
+        self::assertSelectorTextContains('body', 'Status changed successfully');
+        self::assertSelectorTextContains('body', 'Order Status : approved');
+    }
+    public function testShipPendingOrder(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/purchase-order/show/PO-101');
+        $form = $crawler->selectButton('Ship')->form();
+        $client->submit($form);
+        self::assertResponseRedirects('/purchase-order/show/PO-101');
+        $client->followRedirect();
+
+        self::assertSelectorTextContains('body', 'Cannot transition from pending to shipped');
+        self::assertSelectorTextContains('body', 'Order Status : pending');
+    }
+}
