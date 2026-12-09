@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello {{ controller_name | default('ERP') }}{% endblock %}
+
+{% block body %}
+<style>
+    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
+    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
+</style>
+
+<div class="example-wrapper">
+    <table style="width: 100%; border: 1px solid #ccc" >
+        <tr style="background-color: #eee">
+            <th>Article Name</th>
+            <th>Article Number</th>
+            <th>Unit Price</th>
+        </tr>
+        <tr>
+            <td>{{ article.name }}</td>
+            <td>{{ article.articleNumber }}</td>
+            <td> € {{ article.unitPrice|number_format(2, ',', '.') }}</td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

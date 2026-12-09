@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\ArticleRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ArticleController extends AbstractController
@@ -20,14 +21,20 @@ final class ArticleController extends AbstractController
     }
 
     /**
-     * Shows the name of one article, found by its article number.
+     * Shows single article details, found by its article number.
      *
-     * Returns "Article not found" as plain text instead of a 404 page.
+     * @throws NotFoundHttpException if no article has this article number
      */
     #[Route('/article/show/{articleNumber}', name: 'app_article_show')]
     public function show(string $articleNumber, ArticleRepository $articleRepository): Response
     {
         $article = $articleRepository->findOneByArticleNumber($articleNumber);
-        return new Response($article?->getName() ?? 'Article not found');
+        if ($article === null) {
+            throw $this->createNotFoundException('Article not found');
+        }
+        return $this->render('article/show.html.twig', [
+            'controller_name' => 'Single Article',
+            'article' => $article
+        ]);
     }
 }
