@@ -87,4 +87,17 @@ class PurchaseOrderControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Order PO-101 is already invoiced');
         self::assertSelectorTextContains('body', 'Order Invoice : INV-PO-101');
     }
+
+    public function testBudgetEstimate(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/purchase-order/budget/PO-101');
+        $this->assertSelectorNotExists('button');
+        $this->assertSelectorNotExists('form');
+        self::assertResponseIsSuccessful();
+
+        self::assertSelectorTextContains('body', 'Budget Estimate');
+        self::assertSelectorTextContains('body', 'Nuts A-103NUT999 15 € 0,90 € 14,00');
+        self::assertSelectorTextContains('body', 'Gross Total € 23,74');
+    }
 }

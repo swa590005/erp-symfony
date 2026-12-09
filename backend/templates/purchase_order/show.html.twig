@@ -43,30 +43,6 @@
         <input type="hidden" name="_token" value="{{ csrf_token('create-invoice') }}">
         <button type="submit">Create Invoice</button>
     </form>
-    <table style="width: 100%; border: 1px solid #ccc" >
-        <tr style="background-color: #eee">
-            <th>Article Name</th>
-            <th>Article Number</th>
-            <th>Quantity</th>
-            <th>Unit Price</th>
-            <th>Total</th>
-        </tr>
-        {% for line in totals.linesTotal %}
-            <tr>
-                <td>{{ line.name }}</td>
-                <td>{{ line.articleNumber }}</td>
-                <td>{{ line.quantity }}</td>
-                <td> € {{ line.unitPrice|number_format(2, ',', '.') }}</td>
-                <td> € {{ line.lineTotal|number_format(2, ',', '.') }}</td>
-            </tr>
-        {% endfor %}
-        <tr>
-            <td>Gross Total</td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td>€ {{ totals.grossTotal|number_format(2, ',', '.') }}</td>
-        </tr>
-    </table>
+    {{ include('purchase_order/_order_lines_table.html.twig') }}
 </div>
 {% endblock %}

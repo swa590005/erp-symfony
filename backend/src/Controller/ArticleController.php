@@ -3,13 +3,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Repository\ArticleRepository;
-use App\Service\InvoiceCalculator;
-use App\Service\LineTotalCalculatorInterface;
-use App\Service\RoundedLineTotalCalculator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class ArticleController extends AbstractController
 {
@@ -24,42 +21,20 @@ final class ArticleController extends AbstractController
     }
 
     /**
-     * Shows a budget estimate for sample order lines, with each line total
-     * rounded up to whole euros.
+     * Shows single article details, found by its article number.
      *
-     * Uses #[Autowire] to get RoundedLineTotalCalculator instead of the default calculator
-     * from services.yaml. The lines are hard-coded demo data.
-     */
-    #[Route('/article/budget', name: 'app_article_budget')]
-    public function articleBudget(
-        #[Autowire(service: RoundedLineTotalCalculator::class)]
-        LineTotalCalculatorInterface $roundedLineTotalCalculator, InvoiceCalculator $invoiceCalculator
-    ): Response
-    {
-        $lines = [
-            ['name' => 'Bolts',   'quantity' => 10, 'unitPrice' => 0.50],
-            ['name' => 'Washers', 'quantity' => 20,   'unitPrice' => 0.10],
-            ['name' => 'Nuts', 'quantity' => 15, 'unitPrice' => 0.90],
-        ];
-        $linesTotal = $roundedLineTotalCalculator->addLinesTotal($lines);
-        $grossTotal = $invoiceCalculator->calculateGrossTotal($linesTotal);
-
-        return $this->render('article/budget.html.twig', [
-            'controller_name' => 'Article Budget',
-            'lines' => $linesTotal,
-            'grossTotal' => $grossTotal
-        ]);
-    }
-
-    /**
-     * Shows the name of one article, found by its article number.
-     *
-     * Returns "Article not found" as plain text instead of a 404 page.
+     * @throws NotFoundHttpException if no article has this article number
      */
     #[Route('/article/show/{articleNumber}', name: 'app_article_show')]
     public function show(string $articleNumber, ArticleRepository $articleRepository): Response
     {
         $article = $articleRepository->findOneByArticleNumber($articleNumber);
-        return new Response($article?->getName() ?? 'Article not found');
+        if ($article === null) {
+            throw $this->createNotFoundException('Article not found');
+        }
+        return $this->render('article/show.html.twig', [
+            'controller_name' => 'Single Article',
+            'article' => $article
+        ]);
     }
 }

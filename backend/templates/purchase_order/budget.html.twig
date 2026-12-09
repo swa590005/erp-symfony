@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello {{ controller_name | default('ERP') }}{% endblock %}
+
+{% block body %}
+<style>
+    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
+    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
+</style>
+
+<div class="example-wrapper">
+    <h1>Budget Estimate</h1>
+    <ul>
+        <li>Order Number : {{ purchaseOrder.orderNumber }}</li>
+        <li>Order Date : {{ purchaseOrder.orderDate |date("d.m.Y", false) }}</li>
+        <li>Order Supplier Name : {{ purchaseOrder.supplier.supplierName }}</li>
+        <li>Order Supplier Email : {{ purchaseOrder.supplier.emailAddress }}</li>
+    </ul>
+    {{ include('purchase_order/_order_lines_table.html.twig') }}
+</div>
+{% endblock %}
