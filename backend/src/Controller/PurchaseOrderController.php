@@ -8,6 +8,7 @@ use App\Service\InvoiceCreator;
 use App\Service\PurchaseOrderCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -44,6 +45,36 @@ final class PurchaseOrderController extends AbstractController
         $orderLines = $purchaseOrderCalculator->calculateOrderTotal($purchaseOrder);
         return $this->render('purchase_order/show.html.twig', [
             'controller_name' => 'PurchaseOrderController',
+            'purchaseOrder' => $purchaseOrder,
+            'totals' => $orderLines
+        ]);
+    }
+
+
+    /**
+     * Shows a budget estimate for order lines, with each line total
+     * rounded up to whole euros.
+     *
+     * Uses #[Autowire] to get RoundedLineTotalCalculator instead of the default calculator
+     * from services.yaml.
+     * Totals are calculated by PurchaseOrderCalculator, not stored.
+     *
+     * @throws NotFoundHttpException if no purchase order has this order number
+     */
+    #[Route('/purchase-order/budget/{orderNumber}', name: 'app_purchase_order_budget')]
+    public function orderBudget(
+        string $orderNumber,
+        #[Autowire(service: 'app.purchase_order_calculator.budget')]
+        PurchaseOrderCalculator $purchaseOrderCalculator,
+        PurchaseOrderRepository $purchaseOrderRepository): Response
+    {
+        $purchaseOrder = $purchaseOrderRepository->findOneByOrderNumber($orderNumber);
+        if ($purchaseOrder === null) {
+            throw $this->createNotFoundException('Purchase order not found');
+        }
+        $orderLines = $purchaseOrderCalculator->calculateOrderTotal($purchaseOrder);
+        return $this->render('purchase_order/budget.html.twig', [
+            'controller_name' => 'Budget estimate',
             'purchaseOrder' => $purchaseOrder,
             'totals' => $orderLines
         ]);
