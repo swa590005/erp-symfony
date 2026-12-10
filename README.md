@@ -22,6 +22,23 @@ A small ERP module for purchasing and invoicing, built with Symfony 7.4.
 - PHPUnit 12
 - Docker (PHP, nginx, MySQL)
 
+## Database tables
+
+```
+supplier 1 ──── * purchase_order 1 ──── * purchase_order_line * ──── 1 article
+                        │
+                        1
+                        │
+                      0..1
+                     invoice
+```
+
+`1` = one, `*` = many, `0..1` = none or one.
+
+- A supplier has many purchase orders.
+- A purchase order has many order lines, and each line points to one article.
+- A purchase order has at most one invoice.
+
 ## Getting started
 
 You need Docker with Docker Compose.
@@ -69,3 +86,18 @@ docker-compose exec php bin/phpunit
 | POST | `/api/purchase-orders/{orderNumber}/status` | Change status, body `{"status": "approved"}` |
 | POST | `/api/purchase-orders/{orderNumber}/invoice` | Create an invoice (201, or 409 if not allowed) |
 | POST | `/api/suppliers` | Create a supplier (201, or 422 with validation errors) |
+
+## Design decisions
+
+- **Price snapshot:** each order line keeps its own unit price, so the old order total does not change when the article price changes later.
+- **Status rules in the entity:** the allowed steps live in the `PurchaseOrderStatus` enum, and `PurchaseOrder::setStatus()` checks them. The HTML page and the API both use the same rule, and nobody can skip it.
+- **Invoice rules in one service:** `InvoiceCreator` checks that the order is shipped and not invoiced yet, so the HTML page and the API both use it. The HTML page shows the error as a message, the API returns it as JSON with status 409.
+- **API JSON built by hand:** the API returns only the fields I chose, not the whole entity. This avoids a circular loop (order → lines → order), and renaming a PHP property does not break API clients.
+- **Separate test database:** functional tests run on `erp_test`, and each test is rolled back at the end. Every test starts with the same data, so the tests do not depend on each other.
+
+## Not included
+
+- Login and user roles
+- Payments
+- Cancelling a wrong invoice (Stornorechnung)
+- Exact money maths: totals use `float` with `round()`. A real ERP would use a money library.
